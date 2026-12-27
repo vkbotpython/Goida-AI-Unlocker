@@ -15,13 +15,13 @@
 
 <h1 align="center">Goida AI Unlocker</h1>
 <p align="center">
-  Кроссплатформенная утилита для Windows, Linux и macOS, позволяющая <b>в один клик разблокировать популярные сервисы</b> двумя способами: обновлением файла <code>hosts</code> или сменой системных DNS-серверов. Под капотом — модульная архитектура на Python, PySide6-интерфейс с поддержкой светлой/тёмной темы, встроенный редактор hosts, менеджер резервных копий и локализация на 18 языков.
+  Кроссплатформенная утилита для Windows, Linux и macOS, позволяющая <b>в один клик разблокировать популярные сервисы</b> двумя способами: обновлением файла <code>hosts</code> или сменой системных DNS-серверов. Приложение написано на Rust с интерфейсом на GPUI. Доступны светлая и тёмная темы, встроенный редактор hosts, менеджер резервных копий и локализация на 18 языков.
 </p>
 
 > **Важно:** программа не обходит прямые блокировки РКН на сетевом уровне. Если конкретный сервис заблокирован РКН по IP / SNI / TLS или иным способом, без дополнительных средств (VPN, прокси, zapret, byebyedpi и т.п.) он работать не будет.
 
 <p align="center">
-  <a href="https://gitlab.com/avencores/Goida-AI-Unlocker"><img src="https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54" alt="Python"></a>
+  <a href="https://rust-lang.org"><img src="https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge" alt="GPL-3.0 License"></a>
   <a href="https://gitlab.com/avencores/Goida-AI-Unlocker/-/tags"><img src="https://img.shields.io/gitlab/v/tag/avencores/Goida-AI-Unlocker?style=for-the-badge" alt="Latest GitLab tag"></a>
   <a href="https://gitlab.com/avencores/Goida-AI-Unlocker/-/starrers"><img src="https://img.shields.io/gitlab/stars/avencores/Goida-AI-Unlocker?style=for-the-badge" alt="GitLab stars"></a>
@@ -54,7 +54,7 @@
 
 ## 📸 Скриншот интерфейса
 <div align="center">
-  <img alt="Goida_AI_Unlocker" src="https://i.ibb.co/9F4t3qg/python-UWm-Xy-A7gyo.png" />
+  <img alt="Goida AI Unlocker — главная страница" src="docs/home.png" />
 </div>
 
 ---
@@ -72,18 +72,17 @@
 * 🌍 Мультиязычный интерфейс: 18 языков с автоопределением по системной локали.
 * 📈 Автоматическая проверка актуальности файла <code>hosts</code> и статуса установки DNS с предложением обновить обход блокировок одним кликом.
 * 🚿 После установки, обновления или удаления обхода автоматически очищается DNS-кэш для применения изменений без перезагрузки.
-* 🔄 Проверка обновлений самого приложения через GitHub API с предложением скачать новую версию.
+* 🔄 Проверка обновлений через GitHub Releases. Если получить релиз не удалось, приложение проверяет стабильные теги проекта в GitLab.
 * ⚡️ Работа без сторонних VPN/прокси.
-* 🔒 Повышение привилегий только на момент записи (UAC / pkexec / osascript) со скрытым окном PowerShell; в остальное время программа работает в обычном режиме.
-* 🛡️ Множественные стратегии записи hosts и установки DNS: прямое копирование, PowerShell elevation, Windows API, netsh — для обхода блокировок антивирусов и защитников.
+* 🔒 Для записи системного файла Hosts программа запрашивает разрешение через UAC, pkexec или osascript. Если резервную копию создать не удалось, запись отменяется.
 
 ---
 
 ## 🚀 Быстрый старт
 
-### 1. Скачайте готовый релиз (рекомендуется)
+### 1. Готовые сборки
 
-1. Перейдите во вкладку <a href="https://github.com/AvenCores/Goida-AI-Unlocker/releases/latest">Releases</a>.
+1. Проверьте [выпуски проекта](https://gitlab.com/avencores/Goida-AI-Unlocker/-/releases). Если бинарники ещё не опубликованы, используйте инструкцию по сборке ниже.
 2. Скачайте файл для вашей платформы:
    - **Windows x64** — <code>Goida_AI_Unlocker_Windows.exe</code>
    - **Windows ARM64** — <code>Goida_AI_Unlocker_Windows_ARM64.exe</code>
@@ -91,49 +90,48 @@
    - **Linux ARM64** — <code>Goida_AI_Unlocker_Linux_ARM64</code>
    - **macOS Intel** — <code>Goida_AI_Unlocker_macOS_x86_64.app</code>
    - **macOS Apple Silicon** — <code>Goida_AI_Unlocker_macOS_arm64.app</code>
-3. Запустите от имени администратора (Windows) или с правами root (Linux/macOS), выберите механизм (Hosts или DNS) и нажмите «Установить обход блокировок».
+3. Запустите приложение, выберите механизм (Hosts или DNS) и нажмите «Установить обход блокировок». Для изменения сетевых настроек требуются соответствующие права в системе.
 
 ### 2. Запуск из исходников
 
 ```bash
-# Склонируйте репозиторий
-git clone https://github.com/AvenCores/Goida-AI-Unlocker.git
+git clone https://gitlab.com/avencores/Goida-AI-Unlocker.git
 cd Goida-AI-Unlocker
-
-# Перейдите в папку source
-cd source
-
-# Установите зависимости
-python -m pip install -r requirements.txt
-
-# Запустите приложение
-python main.py
+cargo run --locked
 ```
 
 Требования:
-* Windows 10/11 (x64, ARM64), Linux (x64, ARM64) или macOS 11+ (Intel, Apple Silicon)
-* Python 3.10+
-* PySide6, certifi (устанавливаются автоматически через <code>requirements.txt</code>)
+* Актуальная стабильная версия [Rust и Cargo](https://rustup.rs/).
+* Windows: Rust с инструментарием MSVC для своей архитектуры, Visual Studio Build Tools с компонентами C++ и Windows SDK. Для `build.bat` достаточно CMD или PowerShell.
+* macOS: Xcode и инструменты командной строки. Скрипт создаёт `.app` с локальной подписью без нотариального заверения Apple.
+* Linux: X11 или Wayland, драйвер с поддержкой Vulkan. Пример установки библиотек для Ubuntu 24.04:
+
+```bash
+sudo apt install build-essential clang cmake pkg-config libfontconfig1-dev \
+  libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libxcb1-dev \
+  libxcb-xkb-dev libxcb-randr0-dev libxcb-xinput-dev libxcb-shape0-dev \
+  libxcb-xfixes0-dev libvulkan-dev libssl-dev libasound2-dev libdbus-1-dev
+```
 
 ---
 
 ## 🛠️ Сборка собственного бинарника
 
-Для создания портативного файла используется [PyInstaller](https://pyinstaller.org/). Все команды выполняются из директории <code>source/</code>:
+**Windows:** запустите `build.bat` двойным щелчком или из корня проекта в PowerShell / CMD:
 
-**Windows (x64):** ```pyinstaller main.py --onefile --noconsole --icon=assets/icon.ico --name="Goida_AI_Unlocker_Windows" --version-file=packaging/version.txt --add-data "assets;assets" --add-data "app;app"```
+```powershell
+.\build.bat
+```
 
-**Windows (ARM64):** ```pyinstaller main.py --onefile --noconsole --icon=assets/icon.ico --name="Goida_AI_Unlocker_Windows_ARM64" --version-file=packaging/version.txt --add-data "assets;assets" --add-data "app;app"```
+Результат: `dist\Goida_AI_Unlocker_Windows.exe` для x64 или `dist\Goida_AI_Unlocker_Windows_ARM64.exe` для ARM64. Если сборка завершилась ошибкой, запустите команду в терминале, чтобы увидеть сообщение.
 
-**Linux (x64):** ```pyinstaller main.py --onefile --noconsole --name="Goida_AI_Unlocker_Linux" --add-data "assets:assets" --add-data "app:app"```
+**Linux и macOS**, а также Windows с Git Bash:
 
-**Linux (ARM64):** ```pyinstaller main.py --onefile --noconsole --name="Goida_AI_Unlocker_Linux_ARM64" --add-data "assets:assets" --add-data "app:app"```
+```bash
+bash build.sh
+```
 
-**macOS Intel (.app, x86_64):** ```pyinstaller main.py --onedir --windowed --target-arch x86_64 --osx-bundle-identifier=com.avencores.goida-ai-unlocker --icon=assets/icon.icns --name="Goida_AI_Unlocker_macOS_x86_64" --add-data "assets:assets" --add-data "app:app"```
-
-**macOS Apple Silicon (.app, arm64):** ```pyinstaller main.py --onedir --windowed --target-arch arm64 --osx-bundle-identifier=com.avencores.goida-ai-unlocker --icon=assets/icon.icns --name="Goida_AI_Unlocker_macOS_arm64" --add-data "assets:assets" --add-data "app:app"```
-
-Скомпилированный файл появится в директории <code>dist/</code>.
+Оба скрипта определяют платформу по полю `host` из `rustc -vV`, выполняют `cargo build --release --locked` и помещают приложение со встроенными ресурсами и переводами в `dist/`. Один запуск собирает версию для текущей платформы.
 
 > 💡 Также доступен GitHub Actions workflow (<code>.github/workflows/build.yml</code>) для автоматической сборки под все платформы (matrix из 6 джоб: запускается вручную через <code>workflow_dispatch</code>, а также по тегам <code>V*</code> и релизам).
 
@@ -147,15 +145,15 @@ python main.py
 2. Создаёт резервную копию текущего системного <code>hosts</code> в <code>~/.goida-ai-unlocker/hosts-backups/</code>.
 3. Заменяет системный файл (<code>C:\Windows\System32\drivers\etc\hosts</code> / <code>/etc/hosts</code>) с верификацией результата.
 4. Очищает DNS-кэш для немедленного применения изменений.
-5. При удалении обхода — восстанавливает оригинальный <code>hosts</code> из чистой резервной копии.
+5. При удалении обхода можно восстановить последнюю чистую копию или записать стандартный <code>hosts</code>. Если подходящей копии нет, программа использует стандартный файл.
 
 ### Механизм DNS
 
 1. Приложение определяет активные сетевые интерфейсы (виртуальные адаптеры VMware/VirtualBox/Hyper-V исключаются автоматически).
-2. Сохраняет оригинальные настройки DNS каждого интерфейса (различая DHCP и статику) в настройки приложения.
-3. Прописывает DNS-серверы выбранного провайдера через <code>Set-DnsClientServerAddress</code> / <code>netsh</code> (Windows), <code>networksetup</code> (macOS) или <code>resolvectl</code> (Linux) — при необходимости с UAC-элевацией без видимых окон консоли.
+2. Сохраняет настройки DNS каждого интерфейса в <code>~/.goida-ai-unlocker/settings.json</code>. На Linux сохраняется список действующих адресов DNS, включая адреса, полученные по DHCP.
+3. Прописывает DNS-серверы выбранного провайдера через <code>Set-DnsClientServerAddress</code> / <code>netsh</code> (Windows), <code>networksetup</code> (macOS) или <code>resolvectl</code> / <code>nmcli</code> (Linux).
 4. Очищает DNS-кэш для немедленного применения изменений.
-5. При удалении обхода — восстанавливает оригинальные настройки: статические адреса возвращаются как были, а DHCP-интерфейсы переводятся обратно в режим «Получать адрес DNS автоматически».
+5. При удалении обхода программа возвращает сохранённые адреса активных интерфейсов или сбрасывает DNS в автоматический режим, если адресов не было. Данные отключённых интерфейсов сохраняются до следующего восстановления. На Linux изменения действуют до переподключения интерфейса.
 
 > ⚠️ Изменение <code>hosts</code> или системных DNS может повлиять на работу некоторых корпоративных VPN/прокси. Если возникнут проблемы — воспользуйтесь кнопкой «Удалить обход блокировок», чтобы вернуть исходные настройки.
 
@@ -248,28 +246,38 @@ python main.py
 ## 📁 Структура проекта
 
 ```
-source/
-├── main.py                  # Точка входа (single-instance, темы, язык)
-├── requirements.txt         # Зависимости (PySide6, PyInstaller, certifi — пины версий)
-├── assets/                  # Ресурсы приложения
-│   ├── icon.ico / icon.icns # Иконки приложения
-│   └── icons/               # SVG-иконки интерфейса
-├── packaging/               # Материалы сборки
-│   ├── version.txt          # Версия для Windows PE-ресурсов
-│   └── build.txt            # Команды сборки для всех платформ
-└── app/
-    ├── core/                # Ядро: настройки, константы, hosts/DNS-менеджеры, HTTP-клиент, логгер
-    ├── gui/                 # GUI: главное окно, страницы, компоненты, стили, локализация
-    │   ├── pages/           # Страницы: главная, «О программе», донат, редактор hosts, сообщения
-    │   ├── components/      # Компоненты: title bar, навигатор страниц, языковой popup, карточки
-    │   └── translations.json# Переводы на 18 языков
-    └── utils/               # Утилиты: открытие ссылок, проверка привилегий, хелперы
+├── Cargo.toml / Cargo.lock  # Версия приложения и зависимости Rust
+├── build.bat                # Сборка Windows x64 / ARM64 в CMD или PowerShell
+├── build.sh                 # Сборка и упаковка через Bash
+├── build.rs                 # Иконка и метаданные Windows
+├── assets/                  # Иконки и translations.json
+└── src/
+    ├── main.rs              # Инициализация и запуск GPUI
+    ├── app/
+    │   ├── mod.rs           # Состояние главного окна и навигация
+    │   ├── pages/           # Главная страница, редактор Hosts, бэкапы и диалоги
+    │   ├── popups.rs        # Меню настроек
+    │   └── worker.rs        # Фоновые операции Hosts и DNS
+    ├── core/                # Константы, настройки, локализация и журнал
+    ├── platform/            # Системные команды, права и блокировка второго экземпляра
+    ├── services/
+    │   ├── hosts.rs         # Чтение, запись и резервные копии Hosts
+    │   ├── dns.rs           # Сетевые интерфейсы и DNS
+    │   ├── http_client.rs   # HTTPS и DNS-over-HTTPS
+    │   └── updates.rs       # Проверка версий приложения
+    └── ui/                  # Компоненты GPUI, ресурсы, темы и масштабирование
 ```
+
+### Как добавлять функциональность
+
+* **Страница:** создайте файл в `src/app/pages/`, подключите его в `pages/mod.rs` и добавьте вариант в `PageKind` в `src/app/mod.rs`. Повторно используемые элементы интерфейса разместите в `src/ui/` и экспортируйте через `ui/mod.rs`.
+* **Сервис:** добавьте модуль в `src/services/` и объявите его в `services/mod.rs`. Сервисы не зависят от GPUI. Для длительных операций используйте `Operation` в `src/app/worker.rs` и `spawn_worker` в `src/app/mod.rs`.
+* **Тесты:** размещайте рядом с кодом модуля. Например, `cargo test --locked services::hosts` проверяет работу с Hosts на временных файлах. Для проверки всего проекта: `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo test --locked`.
 
 ---
 
 ## 💬 Вклад и обратная связь
-* Нашли новую заблокированную площадку? Открывайте <a href="https://github.com/AvenCores/Goida-AI-Unlocker/issues/new">issue</a> или отправляйте PR.
+* Нашли новую заблокированную площадку? Открывайте <a href="https://gitlab.com/avencores/Goida-AI-Unlocker/-/issues/new">issue</a> или отправляйте merge request.
 * Ошибка или неожиданное поведение? Пожалуйста, оформите подробный баг-репорт.
 * Буду рад вашим идеям и предложениям!
 
