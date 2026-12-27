@@ -9,12 +9,10 @@ pub const WINDOW_TITLE: &str = "Goida AI Unlocker";
 pub const COLOR_SUCCESS: &str = "#43b581";
 pub const COLOR_ERROR: &str = "#e06c75";
 
-pub const GITHUB_RELEASES_API_URL: &str =
-    "https://api.github.com/repos/AvenCores/Goida-AI-Unlocker/releases/latest";
-pub const GITHUB_RELEASES_PAGE_URL: &str =
-    "https://github.com/AvenCores/Goida-AI-Unlocker/releases/latest";
+pub const SOURCEFORGE_RELEASE_API_URL: &str =
+    "https://sourceforge.net/projects/goida-ai-unlocker/best_release.json";
+pub const SOURCEFORGE_FILES_URL: &str = "https://sourceforge.net/projects/goida-ai-unlocker/files";
 pub const GITLAB_PROJECT: &str = "https://gitlab.com/avencores/Goida-AI-Unlocker";
-pub const GITLAB_TAGS_API_URL: &str = "https://gitlab.com/api/v4/projects/avencores%2Fgoida-ai-unlocker/repository/tags?per_page=10&order_by=version&sort=desc";
 
 pub const HOSTS_BACKUP_PREFIX: &str = "hosts_backup_";
 
