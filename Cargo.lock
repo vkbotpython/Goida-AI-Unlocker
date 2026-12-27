@@ -1701,6 +1701,7 @@ dependencies = [
  "gpui_platform",
  "idna",
  "open",
+ "raw-window-handle",
  "regex",
  "rfd",
  "rust-embed",

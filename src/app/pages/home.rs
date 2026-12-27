@@ -1,21 +1,58 @@
 use gpui::prelude::*;
 use gpui::{
     Anchor, AnyElement, ClickEvent, Context, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, SharedString, Stateful, Window, anchored, deferred, div, point, px,
+    ParentElement, Pixels, SharedString, Size, Stateful, Window, anchored, deferred, div, point,
+    px, size,
 };
 
 use crate::app::{AppView, ComboKind, PageKind, PopupCloseAction, PopupKind, StatusKind};
 use crate::core::constants::{APP_VERSION, COLOR_ERROR, COLOR_SUCCESS};
 use crate::core::localization::{current_language, localize_update_date, tr, tr_args};
 use crate::services::dns::{DNS_PROVIDER_ID, get_dns_providers};
-use crate::ui::scaling::{available_screen_height, get_ui_scale, ui_scaled};
+use crate::ui::scaling::{get_ui_scale, ui_scaled};
 use crate::ui::{ButtonKind, button, font_family, rich_text, theme, tint_color};
+
+fn home_resize_target(
+    current: Size<Pixels>,
+    pending_width: Option<f32>,
+    measured_height: f32,
+) -> Option<Size<Pixels>> {
+    // The viewport can still have the old width until the OS processes a resize.
+    // Preserve it only for content changes, e.g. a wrapped status label.
+    let target = size(
+        pending_width.map(px).unwrap_or(current.width),
+        px(measured_height),
+    );
+    ((current.width - target.width).abs() >= px(1.0)
+        || (current.height - target.height).abs() >= px(1.0))
+    .then_some(target)
+}
+
+#[test]
+fn scale_change_and_content_reflow_use_different_widths() {
+    let initial = size(px(832.0), px(1230.0));
+    let smaller = size(px(640.0), px(947.0));
+    assert_eq!(
+        home_resize_target(initial, Some(640.0), 947.0),
+        Some(smaller)
+    );
+    assert_eq!(
+        home_resize_target(smaller, Some(832.0), 1230.0),
+        Some(initial)
+    );
+    assert_eq!(
+        home_resize_target(smaller, None, 968.0),
+        Some(size(px(640.0), px(968.0)))
+    );
+    assert_eq!(home_resize_target(smaller, None, 947.5), None);
+}
 
 impl AppView {
     pub fn render_home_wrapper(
         &mut self,
         window: &mut Window,
         cx: &mut Context<Self>,
+        fitting_width: bool,
     ) -> AnyElement {
         let dark = self.dark_theme;
         let s = get_ui_scale() as f32;
@@ -27,6 +64,7 @@ impl AppView {
         let home_content = self.render_home(window, cx);
         let view = cx.weak_entity();
         let measured = self.measured_height;
+        let pending_width = self.pending_home_width;
         let body = div()
             .flex_1()
             .min_h_0()
@@ -43,21 +81,26 @@ impl AppView {
                     + ui_scaled(20.0)
                     + ui_scaled(44.0)
                     + 4.0;
-                if (measured - height).abs() < 1.0 {
+                if (pending_width.is_none() && (measured - height).abs() < 1.0)
+                    || window.is_maximized()
+                    || window.is_fullscreen()
+                {
                     return;
                 }
                 let view = view.clone();
                 window.defer(cx, move |window, cx| {
-                    let _ = view.update(cx, |this, _| {
-                        if this.page != PageKind::Home {
+                    let _ = view.update(cx, |this, cx| {
+                        if this.page != PageKind::Home || this.pending_home_width != pending_width {
                             return;
                         }
+                        this.pending_home_width = None;
                         this.measured_height = height;
-                        let mut size = window.viewport_size();
-                        let target = height.min(available_screen_height() as f32);
-                        if target > 0.0 && (f32::from(size.height) - target).abs() >= 1.0 {
-                            size.height = px(target);
-                            window.resize(size);
+                        // Don't counter a manual resize with an automatic height change.
+                        if !fitting_width
+                            && let Some(target) =
+                                home_resize_target(window.viewport_size(), pending_width, height)
+                        {
+                            crate::platform::resize_window(window, target, cx);
                         }
                     });
                 });
@@ -583,8 +626,7 @@ impl AppView {
             .flex_shrink_0()
             .my_auto()
             .gap(px(ui_scaled(24.0)))
-            .w_full()
-            .max_w(px(ui_scaled(card_width) + 2.0 * ui_scaled(20.0)))
+            .w(px(ui_scaled(card_width) + 2.0 * ui_scaled(20.0)))
             .p(px(ui_scaled(20.0)))
             .child(title)
             .child(status_card)

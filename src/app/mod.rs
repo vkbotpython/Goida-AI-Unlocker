@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use gpui::prelude::*;
 use gpui::{
     App, ClickEvent, Context, Entity, FocusHandle, Focusable, InteractiveElement, IntoElement,
-    KeyDownEvent, ParentElement, Render, Subscription, Window, WindowAppearance, div, px, size,
+    KeyDownEvent, ParentElement, Render, Subscription, Window, WindowAppearance, div, px,
 };
 use serde_json::Value;
 
@@ -24,7 +24,7 @@ use crate::services::dns::{
 };
 use crate::services::hosts::{HostsManager, HostsStatusResult, RestoreMode, backup_body};
 use crate::services::updates::{UpdateCheckResult, perform_update_check};
-use crate::ui::scaling::{self, get_ui_scale_setting, ui_scaled};
+use crate::ui::scaling::{self, ui_scaled};
 use crate::ui::{ButtonKind, button, font_family, theme};
 use pages::{BackupViewerEvent, BackupViewerPage, HostsEditorEvent, HostsEditorPage};
 use worker::{Operation, WorkerResult};
@@ -144,7 +144,7 @@ pub struct AppView {
     pub(crate) check_updates_running: bool,
     pub(crate) bg_update_check_running: bool,
     pub(crate) last_save_content: String,
-    pub(crate) resize_dirty: bool,
+    pending_home_width: Option<f32>,
     pub(crate) window_anim: Option<WindowAnim>,
     pub(crate) page_subscriptions: Vec<Subscription>,
     pub(crate) page_started_at: Instant,
@@ -192,6 +192,19 @@ impl AppView {
         }
         let focus_handle = cx.focus_handle();
         focus_handle.focus(window, cx);
+        cx.observe_window_display(window, |this, window, cx| {
+            if let Some(display) = window.display(cx) {
+                let height = f32::from(display.visible_bounds().size.height).floor() as f64;
+                if height > 0.0 && height != scaling::available_screen_height() {
+                    scaling::set_screen_available_height(height);
+                    if this.page == PageKind::Home {
+                        this.request_home_resize();
+                        cx.notify();
+                    }
+                }
+            }
+        })
+        .detach();
 
         Self {
             focus_handle,
@@ -219,7 +232,7 @@ impl AppView {
             check_updates_running: false,
             bg_update_check_running: false,
             last_save_content: String::new(),
-            resize_dirty: false,
+            pending_home_width: None,
             window_anim: None,
             page_subscriptions: Vec::new(),
             page_started_at: Instant::now(),
@@ -232,11 +245,10 @@ impl AppView {
         self.check_for_updates_silently(cx);
     }
 
-    pub fn sync_window_size(&mut self, window: &mut Window) {
-        let (w, h) = scaling::home_window_size(self.is_dns_mechanism());
-        self.measured_height = 0.0;
-        window.resize(size(px(w), px(h)));
-        self.resize_dirty = false;
+    fn request_home_resize(&mut self) {
+        // Apply the scale before layout, then resize once the content height is known.
+        let (width, _) = scaling::home_window_size(self.is_dns_mechanism());
+        self.pending_home_width = Some(width);
     }
 
     pub fn set_page(&mut self, page: PageKind, cx: &mut Context<Self>) {
@@ -260,7 +272,7 @@ impl AppView {
         self.backup_page = None;
         self.open_combo = None;
         self.popup = None;
-        self.resize_dirty = true;
+        self.request_home_resize();
         cx.notify();
     }
 
@@ -540,7 +552,7 @@ impl AppView {
         self.current_mechanism = mechanism.clone();
         set_setting("mechanism", Value::String(mechanism));
         self.open_combo = None;
-        self.resize_dirty = true;
+        self.request_home_resize();
         self.status = None;
         self.check_version_status(cx);
         cx.notify();
@@ -582,11 +594,10 @@ impl AppView {
     }
 
     pub fn apply_scale_change(&mut self, value: &str, cx: &mut Context<Self>) {
-        if value == get_ui_scale_setting() {
-            return;
+        if value != scaling::get_ui_scale_setting() {
+            scaling::save_ui_scale_setting(value);
         }
-        scaling::apply_ui_scale_setting(value);
-        self.resize_dirty = true;
+        self.request_home_resize();
         self.popup = None;
         cx.notify();
     }
@@ -745,9 +756,8 @@ impl AppView {
 
 impl Render for AppView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if self.resize_dirty {
-            self.sync_window_size(window);
-        }
+        let fitting_width = self.pending_home_width.is_none()
+            && scaling::fit_to_window_width(f32::from(window.viewport_size().width));
 
         // Window transition animation (theme / language)
         let mut window_opacity = 1.0f32;
@@ -851,7 +861,8 @@ impl Render for AppView {
         let title_bar = self.render_title_bar(window, cx);
 
         let content: gpui::AnyElement = if self.page == PageKind::Home {
-            self.render_home_wrapper(window, cx).into_any_element()
+            self.render_home_wrapper(window, cx, fitting_width)
+                .into_any_element()
         } else {
             div()
                 .flex_1()

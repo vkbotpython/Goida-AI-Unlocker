@@ -50,9 +50,9 @@ fn main() {
 
             let dns = settings::get_string("mechanism", "hosts") == DNS_PROVIDER_ID;
             let (width, height) = scaling::home_window_size(dns);
-            let scale = scaling::get_ui_scale() as f32;
-            let min_width = 480.0 * scale;
-            let min_height = (560.0 * scale).min(height);
+            // GPUI keeps this minimum for the window's lifetime, including scale decreases.
+            let min_width = scaling::MIN_WINDOW_WIDTH;
+            let min_height = 560.0_f32.min(height);
             let bounds = Bounds::centered(None, size(px(width), px(height)), cx);
 
             cx.on_window_closed(|cx, _window_id| {
