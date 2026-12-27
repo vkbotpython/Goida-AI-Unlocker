@@ -45,17 +45,16 @@ pub const XBOX_DNS_SERVERS_IPV6: [&str; 2] = [XBOX_DNS_PRIMARY_IPV6, XBOX_DNS_SE
 pub const XBOX_DNS_SITE_URL: &str = "https://xbox-dns.ru";
 pub const XBOX_DNS_DOT_HOST: &str = "xbox-dns.ru";
 
-// GeoHide DNS
-pub const GEOHIDE_DNS_PRIMARY_IPV4: &str = "45.155.204.190";
-pub const GEOHIDE_DNS_SECONDARY_IPV4: &str = "37.230.192.51";
-pub const GEOHIDE_DNS_TERTIARY_IPV4: &str = "95.182.120.241";
-pub const GEOHIDE_DNS_PRIMARY_IPV6: &str = "2a0c:9300:0:54::1";
+// dns.geohide.ru addresses verified over UDP and DoH on 2026-12-27.
+pub const GEOHIDE_DNS_PRIMARY_IPV4: &str = "37.221.93.128";
+pub const GEOHIDE_DNS_SECONDARY_IPV4: &str = "31.25.239.132";
+pub const GEOHIDE_DNS_TERTIARY_IPV4: &str = "45.131.64.204";
 pub const GEOHIDE_DNS_SERVERS: [&str; 3] = [
     GEOHIDE_DNS_PRIMARY_IPV4,
     GEOHIDE_DNS_SECONDARY_IPV4,
     GEOHIDE_DNS_TERTIARY_IPV4,
 ];
-pub const GEOHIDE_DNS_SERVERS_IPV6: [&str; 1] = [GEOHIDE_DNS_PRIMARY_IPV6];
+pub const GEOHIDE_DNS_SERVERS_IPV6: [&str; 0] = [];
 pub const GEOHIDE_DNS_SITE_URL: &str = "https://dns.geohide.ru";
 pub const GEOHIDE_DNS_DOT_HOST: &str = "dns.geohide.ru";
 

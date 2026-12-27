@@ -1,6 +1,6 @@
 [package]
 name = "goida-ai-unlocker"
-version = "1.4.1"
+version = "1.4.2"
 edition = "2024"
 description = "Goida AI Unlocker — blocking bypass manager for Windows, Linux and macOS"
 license = "GPL-3.0"
