@@ -6,7 +6,8 @@ use gpui::{AssetSource, SharedString};
 use rust_embed::RustEmbed;
 
 #[derive(RustEmbed)]
-#[folder = "assets"]
+#[folder = "assets/icons"]
+#[prefix = "icons/"]
 pub struct EmbeddedAssets;
 
 impl AssetSource for EmbeddedAssets {
@@ -59,4 +60,11 @@ fn replace_svg_colors(src: &str) -> String {
         rest = &after_quote[end + 1..];
     }
     out
+}
+
+#[test]
+fn ui_assets_only_embed_icons_and_keep_their_paths() {
+    assert!(EmbeddedAssets::iter().all(|path| path.starts_with("icons/")));
+    let icon = EmbeddedAssets.load(&icon_path("settings.svg")).unwrap();
+    assert!(icon.is_some());
 }
