@@ -886,7 +886,8 @@ impl Render for AppView {
             .flex()
             .flex_col()
             .bg(p.bg)
-            .rounded(px(ui_scaled(16.0)))
+            // Windows already clips the native frame to its own corner radius.
+            .when(!cfg!(windows), |el| el.rounded(px(ui_scaled(16.0))))
             .overflow_hidden()
             .font_family(font_family())
             .text_color(p.text)
@@ -918,11 +919,23 @@ impl AppView {
     ) -> gpui::AnyElement {
         let dark = self.dark_theme;
         let p = theme::palette(dark);
-        let title_style = div()
+        let drag_area = div()
+            .flex_1()
+            .h_full()
+            .flex()
+            .items_center()
+            .pl(px(ui_scaled(12.0)))
             .font_family(font_family())
             .text_color(p.title_text)
             .text_size(px(ui_scaled(13.0)))
-            .font_weight(gpui::FontWeight::BOLD);
+            .font_weight(gpui::FontWeight::BOLD)
+            .child(constants::WINDOW_TITLE)
+            .window_control_area(gpui::WindowControlArea::Drag)
+            .when(!cfg!(windows), |el| {
+                el.on_mouse_down(gpui::MouseButton::Left, |_, window, _| {
+                    window.start_window_move();
+                })
+            });
         div()
             .id("title-bar")
             .flex_shrink_0()
@@ -931,20 +944,8 @@ impl AppView {
             .flex()
             .flex_row()
             .items_center()
-            .pl(px(ui_scaled(12.0)))
             .pr(px(ui_scaled(8.0)))
-            .child(title_style.child(constants::WINDOW_TITLE).on_mouse_down(
-                gpui::MouseButton::Left,
-                cx.listener(|_, _: &gpui::MouseDownEvent, window, _| {
-                    window.start_window_move();
-                }),
-            ))
-            .child(div().flex_1().h_full().on_mouse_down(
-                gpui::MouseButton::Left,
-                cx.listener(|_, _: &gpui::MouseDownEvent, window, _| {
-                    window.start_window_move();
-                }),
-            ))
+            .child(drag_area)
             .child(button(
                 "title-minimize",
                 "─",

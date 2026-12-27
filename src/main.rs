@@ -70,7 +70,11 @@ fn main() {
                         appears_transparent: true,
                         ..Default::default()
                     }),
-                    window_background: WindowBackgroundAppearance::Transparent,
+                    window_background: if cfg!(windows) {
+                        WindowBackgroundAppearance::Opaque
+                    } else {
+                        WindowBackgroundAppearance::Transparent
+                    },
                     window_min_size: Some(size(px(min_width), px(min_height))),
                     is_resizable: true,
                     app_id: Some("com.avencores.goida-ai-unlocker".into()),
